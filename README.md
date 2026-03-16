@@ -67,8 +67,3 @@ templates/
    - Output mode (`text` or `structured`)
 2. Submit form.
 3. Review generated plan and observability section.
-
-## Notes
-
-- Cost estimation uses hardcoded model pricing from `app/utils/observability.py`.
-- `.env` and `context/` are ignored in Git and will not be pushed.
