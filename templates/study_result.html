@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Planner Result</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #222;
+      background: #f7f7f7;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 12px;
+    }
+
+    .section {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .meta-item {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .meta-label {
+      display: block;
+      color: #666;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      border: 1px solid #efc1c1;
+      background: #fff3f3;
+      color: #9a2a2a;
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .day-card {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .day-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .day-hour {
+      display: block;
+      margin-bottom: 8px;
+      color: #666;
+      font-size: 13px;
+    }
+
+    .tips {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 12px;
+      background: #fafafa;
+    }
+
+    .tips h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    a.button-link {
+      display: inline-block;
+      text-decoration: none;
+      color: #fff;
+      background: #2d6cdf;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="section">
+      <h1>Study Planner Result</h1>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Topic / Goal</span>
+          <span class="meta-value">{{ topic_or_goal }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Output Mode</span>
+          <span class="meta-value">{{ output_mode }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Duration</span>
+          <span class="meta-value">{{ days }} day(s)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Study Time</span>
+          <span class="meta-value">{{ hours_per_day }} hour(s) / day</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Generated Plan</h2>
+      {% if error_message %}
+        <div class="error"><strong>Error:</strong> {{ error_message }}</div>
+      {% elif output_mode == "structured" and structured_plan %}
+        <h2>Summary</h2>
+        <p>{{ structured_plan.summary }}</p>
+
+        <h2>Daily Plan</h2>
+        {% for item in structured_plan.daily_plan %}
+          <article class="day-card">
+            <h3>Day {{ item.day }} - {{ item.focus }}</h3>
+            <span class="day-hour">Estimated: {{ item.estimated_hours }} hour(s)</span>
+            <ul>
+              {% for task in item.tasks %}
+                <li>{{ task }}</li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% endfor %}
+
+        <div class="tips">
+          <h3>Consistency Tips</h3>
+          <ul>
+            {% for tip in structured_plan.tips %}
+              <li>{{ tip }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <div>{{ result_html|safe }}</div>
+      {% endif %}
+    </section>
+
+    <section class="section">
+      <h2>Observability</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Model</span>
+          <span class="meta-value">{{ meta.model }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Latency</span>
+          <span class="meta-value">{{ meta.latency_ms }} ms</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Prompt Tokens</span>
+          <span class="meta-value">{{ meta.prompt_tokens }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Completion Tokens</span>
+          <span class="meta-value">{{ meta.completion_tokens }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Total Tokens</span>
+          <span class="meta-value">{{ meta.total_tokens }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Estimated Cost</span>
+          <span class="meta-value">${{ meta.estimated_cost_usd }}</span>
+        </div>
+      </div>
+      <p><a class="button-link" href="/study/">Back to Form</a></p>
+    </section>
+  </main>
+</body>
+</html>
